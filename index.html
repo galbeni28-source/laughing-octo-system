@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSK Monitor - Mega Edition</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        body { font-family: -apple-system, sans-serif; background: #f2f2f7; margin: 0; padding: 10px; display: flex; justify-content: center; }
+        .container { background: white; padding: 20px; border-radius: 20px; width: 100%; max-width: 480px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; }
+        .hidden { display: none; }
+        
+        input, select { width: 100%; padding: 14px; margin: 8px 0; border: 1px solid #ddd; border-radius: 12px; font-size: 16px; box-sizing: border-box; }
+        /* Größeres Auswahlfeld für die vielen Apps */
+        select[multiple] { height: 250px; border: 2px solid #007aff; background: #f9f9ff; }
+
+        .btn { background: #007aff; color: white; border: none; padding: 15px; border-radius: 12px; width: 100%; font-weight: bold; cursor: pointer; transition: 0.1s; }
+        .btn-leave { background: #ff3b30; margin-top: 10px; }
+        
+        #counter { font-size: 16px; font-weight: bold; color: white; margin-bottom: 12px; background: #007aff; padding: 12px; border-radius: 12px; width: 100%; box-sizing: border-box; display: block; }
+        
+        .row { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-radius: 12px; margin-bottom: 8px; font-weight: bold; border: 1px solid rgba(0,0,0,0.05); cursor: pointer; }
+        .active { background: #d1f7d1; color: #155724; border-left: 6px solid #28a745; } 
+        .working { background: #e1f5ff; color: #004085; border-left: 6px solid #007aff; } 
+        .warning { background: #ffdada; color: #a30000; border-left: 6px solid #ff3b30; animation: shake 0.4s; } 
+
+        .kick-btn { background: rgba(255, 59, 48, 0.1); color: #ff3b30; border: none; border-radius: 8px; padding: 8px 12px; cursor: pointer; font-size: 14px; }
+        
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(4px); } 75% { transform: translateX(-4px); } }
+        #qrcode { display: flex; justify-content: center; margin: 15px 0; }
+        small { font-size: 11px; display: block; margin-top: 2px; line-height: 1.2; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="loginSection">
+        <h2 style="color:#007aff;">RSK Monitor</h2>
+        <button class="btn" onclick="createNewLobby()" style="background:#5856d6">NEUE LOBBY STARTEN</button>
+    </div>
+
+    <div id="studentApp" class="hidden">
+        <h3 style="color:#007aff;">Monitor aktiv</h3>
+        <input type="text" id="studentName" placeholder="Dein Vorname" oninput="sendData('Update')">
+        <p style="font-size: 11px; color: #666; font-weight: bold;">Was nutzt du gerade? (Mehrfachwahl möglich)</p>
+        <select id="appSelect" multiple onchange="sendData('Wechsel')">
+            <optgroup label="🏫 Portale & Bayern">
+                <option value="Mebis">Mebis</option>
+                <option value="ByCS">ByCS (BayernCloud)</option>
+                <option value="Schulmanager">Schulmanager</option>
+                <option value="Infoternt">Infoternt</option>
+                <option value="Fronter">Fronter / itslearning</option>
+            </optgroup>
+            <optgroup label="🧠 Lernen & Üben">
+                <option value="Anton">Anton</option>
+                <option value="Mathegym">Mathegym</option>
+                <option value="Schlaukopf">Schlaukopf</option>
+                <option value="Quizlet">Quizlet</option>
+                <option value="Duolingo">Duolingo</option>
+                <option value="Kahoot">Kahoot</option>
+                <option value="Quizizz">Quizizz</option>
+                <option value="LearningApps">LearningApps</option>
+                <option value="StudySmarter">StudySmarter</option>
+            </optgroup>
+            <optgroup label="📐 Mathe & Naturwissenschaften">
+                <option value="GeoGebra">GeoGebra</option>
+                <option value="Phyphox">Phyphox (Physik)</option>
+                <option value="Bettermarks">Bettermarks</option>
+                <option value="Klett/Cornelsen">Digitale Schulbücher</option>
+                <option value="Taschenrechner">Taschenrechner-App</option>
+            </optgroup>
+            <optgroup label="💻 Office & Arbeit">
+                <option value="Word/Pages">Word / Pages</option>
+                <option value="PowerPoint/Keynote">PowerPoint / Keynote</option>
+                <option value="Excel/Numbers">Excel / Numbers</option>
+                <option value="OneNote">OneNote</option>
+                <option value="Teams">Microsoft Teams</option>
+                <option value="Google Classroom">Google Classroom</option>
+                <option value="Padlet">Padlet</option>
+                <option value="TaskCards">TaskCards</option>
+            </optgroup>
+            <optgroup label="🎨 Kreativ & Notizen">
+                <option value="GoodNotes/Notability">GoodNotes / Notability</option>
+                <option value="Canva">Canva</option>
+                <option value="Procreate/Sketchbook">Procreate / Sketchbook</option>
+                <option value="iMovie/Clips">iMovie / Clips</option>
+                <option value="GarageBand">GarageBand</option>
+                <option value="BookCreator">Book Creator</option>
+            </optgroup>
+            <optgroup label="🔍 Recherche">
+                <option value="Safari/Chrome">Internet-Browser</option>
+                <option value="Wikipedia">Wikipedia</option>
+                <option value="DeepL">DeepL Übersetzer</option>
+                <option value="YouTube-Erklärvideo">YouTube Erklärvideo</option>
+            </optgroup>
+        </select>
+        <button class="btn btn-leave" onclick="leaveLobby()">Lobby verlassen</button>
+    </div>
+
+    <div id="teacherApp" class="hidden">
+        <div id="counter">Schüler im Monitor: 0</div>
+        <div id="studentList"></div>
+        <div id="qrcode"></div>
+        <button class="btn" style="background:#8e8e93; margin-top: 15px;" onclick="location.reload()">Lobby schließen</button>
+    </div>
+</div>
+
+<script>
+    let topic, students = {};
+    const urlParams = new URLSearchParams(window.location.search);
+    
+    if (urlParams.get('l')) {
+        topic = urlParams.get('l');
+        document.getElementById('loginSection').classList.add('hidden');
+        document.getElementById('studentApp').classList.remove('hidden');
+        setInterval(() => sendData('Heartbeat'), 8000);
+        document.addEventListener('visibilitychange', () => { 
+            if (document.visibilityState === 'visible') sendData('ZURÜCK'); 
+            else sendData('WECHSEL_WEG');
+        });
+    }
+
+    function createNewLobby() {
+        topic = "RSK-" + Math.random().toString(36).substring(2, 10).toUpperCase();
+        document.getElementById('loginSection').classList.add('hidden');
+        document.getElementById('teacherApp').classList.remove('hidden');
+        new QRCode(document.getElementById("qrcode"), { text: window.location.origin + window.location.pathname + "?l=" + topic, width: 140, height: 140 });
+        
+        const es = new EventSource(`https://ntfy.sh/${topic}/sse`);
+        es.onmessage = (e) => {
+            const d = JSON.parse(e.data);
+            try {
+                const m = JSON.parse(d.message);
+                if (m.i === 'LEAVE') { delete students[m.n]; } 
+                else { students[m.n] = { a: m.a, t: Date.now(), i: m.i }; }
+                updateUI();
+            } catch(err) {}
+        };
+    }
+
+    function sendData(i = 'Aktiv') {
+        const n = document.getElementById('studentName').value.trim();
+        const selected = Array.from(document.getElementById('appSelect').selectedOptions).map(o => o.value);
+        const a = selected.length > 0 ? selected.join(", ") : "Wartet auf Auswahl...";
+        if (topic && n) {
+            fetch(`https://ntfy.sh/${topic}`, { method: 'POST', body: JSON.stringify({ n, a, i }) });
+        }
+    }
+
+    function resetWarn(name) {
+        if (students[name]) {
+            students[name].t = Date.now();
+            students[name].i = 'Aktiv';
+            updateUI();
+        }
+    }
+
+    function leaveLobby() {
+        sendData('LEAVE');
+        setTimeout(() => { location.href = window.location.pathname; }, 300);
+    }
+
+    function kickStudent(name, event) {
+        event.stopPropagation();
+        delete students[name];
+        updateUI();
+    }
+
+    function updateUI() {
+        const list = document.getElementById('studentList');
+        const countDiv = document.getElementById('counter');
+        const keys = Object.keys(students).sort();
+        list.innerHTML = "";
+        countDiv.innerText = "Schüler im Monitor: " + keys.length;
+
+        keys.forEach(n => {
+            const s = students[n], diff = Date.now() - s.t;
+            let c = "active", status = "Online";
+
+            if (s.i === 'WECHSEL_WEG' || s.i === 'ZURÜCK' || diff > 20000) { 
+                c = "warning"; status = "⚠️ APP GEWECHSELT"; 
+            } else if (diff > 10000) { 
+                c = "working"; status = "Inaktiv"; 
+            }
+            
+            const div = document.createElement('div');
+            div.className = "row " + c;
+            div.onclick = () => resetWarn(n); 
+            div.innerHTML = `
+                <div style="text-align:left; flex-grow: 1; padding-right: 10px;">
+                    <strong>${n}</strong>
+                    <small>${s.a}</small>
+                    <small style="opacity:0.6; font-weight:normal;">${status}</small>
+                </div>
+                <button class="kick-btn" onclick="kickStudent('${n}', event)">❌</button>
+            `;
+            list.appendChild(div);
+        });
+    }
+    setInterval(updateUI, 1000);
+</script>
+</body>
+</html>
